@@ -1,0 +1,6 @@
+module
+
+public import GeneralizedInverses.Basic
+public import GeneralizedInverses.MoorePenrose
+public import GeneralizedInverses.Properties
+public import GeneralizedInverses.Measurable

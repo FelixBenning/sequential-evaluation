@@ -1,0 +1,6 @@
+module
+
+public import SequentialEvaluation.Existence
+public import SequentialEvaluation.SeqDisCriterion
+public import SequentialEvaluation.MatlibDefEquivalence
+public import SequentialEvaluation.CanonicalGaussian
