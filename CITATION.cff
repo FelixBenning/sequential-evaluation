@@ -3,11 +3,14 @@ message: "If you use this package, please cite it as below."
 title: "Sequential Random Function Evaluation"
 authors:
 - family-names: "Benning"
-  given-names: "felix"
+  given-names: "Felix"
   orcid: "https://orcid.org/0009-0001-2354-7696"
 - family-names: "Szymanski"
   given-names: "Grégoire"
   # orcid: "https://orcid.org/0000-0000-0000-0000"
+version: 1.0.0 
+date-released: 2026-12-12
+url: "https://github.com/felix-benning/sequential-evaluation"
 preferred-citation: 
   type: "article"
   title: "Measure Theory of Sequential Random Function Evaluation"
@@ -21,6 +24,3 @@ preferred-citation:
   # journal: 
   year: 2026
   doi: 10.48550/arXiv.2504.08513
-version: 1.0.0 
-date-released: 2026-12-12
-url: "https://github.com/felix-benning/sequential-evaluation"
