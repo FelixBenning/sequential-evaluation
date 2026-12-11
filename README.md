@@ -1,8 +1,9 @@
 # Sequential Random Function Evaluation
 
 This is the Lean4 autoformalization of the paper:
-> **Measure Theory of Sequential Random Function Evaluation ([arXiv]())**
-> *Abstract:* In sequential design strategies, common in Bayesian optimization and geostatistics, the next evaluation point \(X_n\) of a random function \(\mathbf f\) is selected based on the past evaluations \(\mathbf f(X_0),\dots,\mathbf f(X_{n-1})\). Since the evaluation points are themselves random, the computation of the conditional distribution of \(\mathbf f(X_n)\) given these evaluations raises measure-theoretic subtleties: at each fixed location, the conditional law is determined only up to a null set, and this null set depends on the location. Random locations may stack these null sets into a positive probability event. Practitioners usually resort to the heuristic of computing the conditional distribution for deterministic locations, for instance with the Gaussian posterior, and then plugging the random locations \(X_0,\dots,X_n\) into the resulting formula.  We construct a counterexample showing that this approach is incorrect in general, even when the formula is jointly measurable in the locations. We then give sufficient conditions, based on the continuity of the conditional distribution in the locations, under which the heuristic is sound. In particular, it works for continuous Gaussian random functions and their canonical conditional distribution. Our results also cover noisy evaluations, initial information, and evaluation points that are not fully determined by past evaluations but instead only conditionally independent of \(\mathbf f\) given them. Finally, we demonstrate how the measure-theoretic tools developed in this paper may be applied to formalize concepts from Bayesian optimization such as the probability of improvement and the expected improvement.
+> **Measure Theory of Sequential Random Function Evaluation ([arXiv](https://doi.org/10.48550/arXiv.2504.08513))**
+>
+> *Abstract:* In sequential design strategies, common in Bayesian optimization and geostatistics, the next evaluation point $X_n$ of a random function $\mathbf f$ is selected based on the past evaluations $\mathbf f(X_0),\dots,\mathbf f(X_{n-1})$. Since the evaluation points are themselves random, the computation of the conditional distribution of $\mathbf f(X_n)$ given these evaluations raises measure-theoretic subtleties: at each fixed location, the conditional law is determined only up to a null set, and this null set depends on the location. Random locations may stack these null sets into a positive probability event. Practitioners usually resort to the heuristic of computing the conditional distribution for deterministic locations, for instance with the Gaussian posterior, and then plugging the random locations $X_0,\dots,X_n$ into the resulting formula.  We construct a counterexample showing that this approach is incorrect in general, even when the formula is jointly measurable in the locations. We then give sufficient conditions, based on the continuity of the conditional distribution in the locations, under which the heuristic is sound. In particular, it works for continuous Gaussian random functions and their canonical conditional distribution. Our results also cover noisy evaluations, initial information, and evaluation points that are not fully determined by past evaluations but instead only conditionally independent of $\mathbf f$ given them. Finally, we demonstrate how the measure-theoretic tools developed in this paper may be applied to formalize concepts from Bayesian optimization such as the probability of improvement and the expected improvement.
 
 The repository contains three libraries
 1. `SequentialEvaluation` (the main library that contains the statements from the paper)
@@ -15,19 +16,25 @@ canonical Gaussian conditional distribution for multivariate Gaussian vectors an
 
 We checked that the following statements were correctly encoded:
 1. Theorem 3.9 (Existence of plug-in consistent kernels) as
-  ```lean
-  ProbabilityTheory.SequentialEvaluation.exists_plugin_consistent
-  ```
+    ```lean
+    ProbabilityTheory.SequentialEvaluation.exists_plugin_consistent
+    ```
 
 2. Theorem 3.10 (Sequential disintegration criterion) as
-```lean
-ProbabilityTheory.SequentialEvaluation.sequential_disintegration_criterion
-```
+    ```lean
+    ProbabilityTheory.SequentialEvaluation.sequential_disintegration_criterion
+    ```
 
 3. Corollary 3.14 (Plug-in consistency of the canonical Gaussian)
-```lean
-ProbabilityTheory.SequentialEvaluation.canonical_gaussian_plugin_consistent
-```
+    ```lean
+    ProbabilityTheory.SequentialEvaluation.canonical_gaussian_plugin_consistent
+    ```
+
+
+Since mathlib defines conditional independence with the assumption that all the spaces are Standard Borel spaces,
+we have a custom definition see `CondIndependent` in `SequentialEvaluation/Definitions.lean`. This definition is
+equivalent to mathlib's subject to the assumption that the
+spaces are indeed standard borel (see `SequentialEvaluation/MathlibDefEQuivalence.lean`)
 
 ### Usage
 
@@ -102,56 +109,6 @@ results have their own short files:
 The criterion uses the existence theorem. All declarations remain in
 `ProbabilityTheory.SequentialEvaluation`; the folders organize files without
 changing theorem names or the umbrella import.
-
-## Keeping paper references current
-
-The `[paper:...]` markers associate a displayed theorem number with a stable
-LaTeX label. After a successful `latexmk` build of `ms.tex`, the repository's
-`.latexmkrc` runs `scripts/sync_paper_refs.py` to refresh marked numbers in Lean
-docstrings, `Audit.lean`, and this README from the generated `.aux` file. No Lean
-or LaTeX numbering is duplicated in the script.
-
-From the repository root, build the paper and synchronize automatically:
-
-```sh
-latexmk -pdf -outdir=build ms.tex
-```
-
-When compiling by another method, synchronize explicitly after compilation:
-
-```sh
-python3 lean/scripts/sync_paper_refs.py --aux build/ms.aux
-```
-
-For a read-only check, add `--check`. With no `--aux`, the script uses the newest
-of `build/ms.aux` and `ms.aux`. Missing labels are errors; unmarked prose is left
-untouched. Number synchronization updates documentation only, not theorem statements
-or proofs.
-
-## Representation
-
-- `𝕋` is the standard Borel parameter space. `𝕎` is an arbitrary measurable
-  space for initial information. The sample space and the location spaces
-  in the existence theorem are arbitrary measurable spaces.
-- `𝕏 n` and `𝕐 n` may vary with the evaluation index. Histories and finite
-  vectors are nested products, avoiding index casts and list bookkeeping.
-- `HasCondDistrib` is mathlib's conditional-law predicate, expressed by a
-  joint-law disintegration identity. Consequently the conclusions identify
-  conditional probability measures, rather than only individual set probabilities.
-- `CondIndependent` uses Doob's characterization: adding the location to the
-  history leaves the parameter's conditional law unchanged. The theorem
-  `condIndependent_iff_condIndepFun` proves agreement with mathlib's
-  `CondIndepFun` when that definition's standard Borel assumptions hold.
-  Those additional assumptions are not imposed on the main theorems.
-- The criterion assumes second countability of location topologies, which
-  follows from the paper's separable metrizability. Outputs are Polish with
-  their Borel sigma-algebras. Evaluation continuity is required only through
-  the finite horizon, as in the paper. `RegularTails` keeps the exceptional null set
-  independent of all histories over a given initial state. `PICFrom` states
-  the conditional-law conclusion at every step of the finite horizon;
-  `PICFrom.last` extracts the final prediction in the paper's statement.
-  The location sigma-algebras need not be Borel: only the specified
-  measurability and topological assumptions are used.
 
 ## Notation
 
